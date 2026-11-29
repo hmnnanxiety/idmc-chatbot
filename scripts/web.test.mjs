@@ -41,7 +41,7 @@ async function open(t, width = 1440) {
   )
   const page = await context.newPage()
   await page.goto(origin)
-  await page.getByRole('heading', { name: 'Chatbot Data Publik' }).waitFor()
+  await page.getByRole('heading', { name: 'IDMC Chatbot' }).waitFor()
   return { page, context }
 }
 async function send(page, text) {
@@ -49,6 +49,48 @@ async function send(page, text) {
   await page.getByRole('textbox', { name: 'Tulis pesan' }).press('Enter')
   await page.locator('.idmc-message--assistant').last().waitFor()
 }
+
+test('UAT greeting, placeholder, recommendation hover and wide table work in both chat views', async (t) => {
+  const { page, context } = await open(t, 390)
+  const table = [
+    '| Wilayah | Jumlah | Satuan | Periode | Sumber |',
+    '| --- | --- | --- | --- | --- |',
+    '| Yogyakarta | 42 | orang | 2026 | Dashboard IDMC |',
+  ].join('\n')
+  await context.route('**/api/chat', (route) =>
+    route.fulfill({ json: { reply: '** 42 orang **\n\n' + table } }),
+  )
+
+  for (const overlay of [false, true]) {
+    if (overlay) {
+      await page.goto(origin + '/?view=overlay')
+      await page.getByRole('button', { name: 'Buka chatbot' }).click()
+    }
+    const greeting = overlay ? 'Ada yang bisa saya bantu?' : 'IDMC Chatbot'
+    await page.getByRole('heading', { name: greeting }).waitFor()
+    const input = page.getByPlaceholder('Ketik pertanyaan Anda…')
+    await input.waitFor()
+    assert.ok(await input.evaluate(field =>
+      field.clientHeight >= parseFloat(getComputedStyle(field).lineHeight),
+    ))
+    const chip = page.getByRole('button', { name: 'Data penduduk DIY', exact: true })
+    const background = () => chip.evaluate(el => getComputedStyle(el).backgroundColor)
+    const beforeHover = await background()
+    await chip.hover()
+    assert.notEqual(await background(), beforeHover)
+    await send(page, 'Data penduduk DIY')
+    assert.equal(await page.locator('.idmc-markdown strong').textContent(), '42 orang')
+    const region = page.getByRole('region', { name: 'Tabel jawaban' })
+    const before = await region.evaluate(el => ({ width: el.clientWidth, total: el.scrollWidth }))
+    assert.ok(before.total > before.width)
+    await page.getByRole('button', { name: 'Geser tabel ke kanan' }).click()
+    const after = await region.evaluate(el => ({ left: el.scrollLeft, width: el.clientWidth }))
+    assert.ok(after.left > 0)
+    assert.equal(after.width, before.width)
+    await page.getByRole('button', { name: 'Geser tabel ke kiri' }).click()
+    assert.equal(await region.evaluate(el => el.scrollLeft), 0)
+  }
+})
 
 test('multiline composer grows, scrolls and keeps send in its own column', async (t) => {
   const { page } = await open(t)
@@ -108,17 +150,19 @@ test('full page persists, reopens and deletes real conversations', async (t) => 
     .getByRole('button', { name: 'Chat baru', exact: true })
     .first()
     .click()
-  await page.getByRole('heading', { name: 'Chatbot Data Publik' }).waitFor()
+  await page.getByRole('heading', { name: 'IDMC Chatbot' }).waitFor()
   await page
     .locator('.web-history-button')
     .filter({ hasText: 'Data penduduk DIY' })
     .click()
+  await page.getByRole('log').waitFor()
   assert.equal(await page.locator('.idmc-message').count(), 2)
   await page.reload()
   await page
     .locator('.web-history-button')
     .filter({ hasText: 'Data penduduk DIY' })
     .click()
+  await page.getByRole('log').waitFor()
   assert.equal(await page.locator('.idmc-message').count(), 2)
   await page
     .getByRole('button', { name: 'Hapus percakapan Data penduduk DIY' })
@@ -220,7 +264,7 @@ test('deleting a pending conversation does not restore it during cleanup', async
   await page.getByRole('textbox', { name: 'Tulis pesan' }).fill('Hapus saat berjalan')
   await page.getByRole('textbox', { name: 'Tulis pesan' }).press('Enter')
   await page.getByRole('button', { name: 'Hapus percakapan Hapus saat berjalan' }).click()
-  await page.getByRole('heading', { name: 'Chatbot Data Publik' }).waitFor()
+  await page.getByRole('heading', { name: 'IDMC Chatbot' }).waitFor()
   assert.equal(await page.locator('.web-history-button').count(), 0)
   await page.reload()
   assert.equal(await page.locator('.web-history-button').count(), 0)

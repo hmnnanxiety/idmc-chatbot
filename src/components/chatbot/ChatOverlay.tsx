@@ -248,7 +248,6 @@ export function ChatOverlay({ user, suggestions, conversationStore, requestReply
                 const record = history.find((item) => item.id === id)
                 if (record) openConversation(record)
               }}
-              onNewChat={() => openConversation(newConversation())}
               pending={isAssistantLoading}
               error={historyError}
               onBack={closeHistory}

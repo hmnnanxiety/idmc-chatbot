@@ -1,11 +1,14 @@
 import { cn } from '../../lib/utils'
 
 export interface HeroTitleProps {
-  title: string
-  tagline: string
+  title?: string
+  tagline?: string
 }
 
-export function HeroTitle({ title, tagline }: HeroTitleProps) {
+export function HeroTitle({
+  title = 'Ada yang bisa saya bantu?',
+  tagline = 'Jelajahi data publik Yogyakarta.',
+}: HeroTitleProps) {
   return (
     <hgroup className={cn('idmc-hero-title', '[margin:0] [color:var(--idmc-color-primary-500)]')}>
       <h1

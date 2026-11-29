@@ -27,7 +27,7 @@ export interface ChatInputProps {
 export function ChatInput({
   variant = 'home',
   label = 'Tulis pesan',
-  placeholder,
+  placeholder = 'Ketik pertanyaan Anda…',
   onSubmit,
   submitDisabled = false,
   autoFocus,
@@ -66,14 +66,14 @@ export function ChatInput({
           aria-hidden="true"
           className={cn(fieldLayout, 'invisible [max-block-size:120px] short:[max-block-size:72px]')}
         >
-          {draft + ' '}
+          {(!draft || draft.endsWith('\n')) ? draft + '\u00a0' : draft}
         </div>
         <textarea
           className={cn(
             fieldLayout,
             'idmc-chat-input__field absolute start-0 resize-none border-0 bg-transparent outline-none',
             '[inset-block-start:var(--idmc-composer-field-inset)] [block-size:calc(100%_-_2_*_var(--idmc-composer-field-inset))]',
-            '[color:var(--idmc-color-neutral-900)] [&::placeholder]:[color:var(--idmc-color-neutral-600)]',
+            '[color:var(--idmc-color-neutral-900)] [&::placeholder]:[color:var(--idmc-color-neutral-700)] [&::placeholder]:opacity-100',
             '[scrollbar-color:var(--idmc-color-neutral-400)_transparent] [overscroll-behavior:contain]',
           )}
           rows={1}

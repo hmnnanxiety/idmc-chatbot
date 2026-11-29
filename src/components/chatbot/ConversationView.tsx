@@ -50,7 +50,6 @@ export function ConversationView({
       >
         <ChatInput
           variant="chat"
-          placeholder="Tanyakan sesuatu..."
           onSubmit={onSend}
           submitDisabled={isAssistantLoading}
           autoFocus

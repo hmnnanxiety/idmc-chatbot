@@ -45,13 +45,13 @@ export function HomeView({
           '[overscroll-behavior:contain] short:items-start short:[padding-block-start:var(--idmc-space-3)]',
         )}
       >
-        <HeroTitle title="Chatbot Data Publik" tagline="Jelajahi Data, Kenali Yogyakarta." />
+        <HeroTitle />
       </main>
 
       <div className={cn('idmc-view__footer', footerClasses)}>
         <SuggestionList items={suggestions} onSelect={onSelectSuggestion} />
 
-        <ChatInput variant="home" placeholder="Tanyakan sesuatu..." onSubmit={onSubmit} />
+        <ChatInput variant="home" onSubmit={onSubmit} />
       </div>
     </section>
   )

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, MessageSquare, Plus, Trash2 } from 'lucide-react'
-import idmcIcon from '../assets/figma/idmc-logo.svg'
+import idmcLogo from '../assets/idmc-logo.webp'
 import {
   Sidebar,
   SidebarContent,
@@ -11,11 +11,10 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-  useSidebar,
 } from '../components/ui/sidebar'
+import { useSidebar } from '../components/ui/sidebarContext'
 import { ChatInput } from '../components/chatbot/ChatInput'
 import { HeroTitle } from '../components/chatbot/HeroTitle'
-import { MessageList } from '../components/chatbot/MessageList'
 import { SuggestionList } from '../components/chatbot/SuggestionList'
 import { widgetClasses } from '../components/chatbot/layout'
 import { useChatSession } from '../components/chatbot/useChatSession'
@@ -26,6 +25,10 @@ import {
   initialConversation,
   readConversations,
 } from './conversationStorage'
+
+const MessageList = lazy(() =>
+  import('../components/chatbot/MessageList').then(({ MessageList }) => ({ default: MessageList })),
+)
 
 const suggestions = [
   'Data penduduk DIY',
@@ -78,25 +81,22 @@ function Conversation({
       className={`web-conversation ${hasMessages ? 'web-conversation-active' : 'web-conversation-home'}`}
     >
       {hasMessages ? (
-        <MessageList
-          messages={messages}
-          isAssistantLoading={isAssistantLoading}
-        />
+        <Suspense fallback={<p role="status" className="web-chat-loading">Menyiapkan percakapan…</p>}>
+          <MessageList messages={messages} isAssistantLoading={isAssistantLoading} />
+        </Suspense>
       ) : (
         <div className="web-welcome">
           <HeroTitle
-            title="Chatbot Data Publik"
-            tagline="Jelajahi Data, Kenali Yogyakarta."
+            title="IDMC Chatbot"
+            tagline="Tanyakan data publik Daerah Istimewa Yogyakarta."
           />
         </div>
       )}
       <div className="web-composer">
         <ChatInput
           variant={hasMessages ? 'chat' : 'home'}
-          placeholder="Tanyakan sesuatu tentang data DIY..."
           onSubmit={sendMessage}
           submitDisabled={isAssistantLoading}
-          autoFocus
         />
         {!hasMessages && (
           <SuggestionList items={suggestions} onSelect={sendMessage} />
@@ -189,7 +189,7 @@ function ChatWorkspace() {
             target="_blank"
             rel="noreferrer"
           >
-            <img src={idmcIcon} alt="" />
+            <img src={idmcLogo} alt="" width={34} height={34} />
             <span>
               IDMC
               <span className="web-brand-caption">
@@ -254,14 +254,6 @@ function ChatWorkspace() {
         <header className="web-header">
           <SidebarTrigger />
           <span>Chatbot Data Publik</span>
-          {/* <button
-            className="web-icon-button web-header-new"
-            type="button"
-            aria-label="Chat baru"
-            onClick={() => select(newConversation())}
-          >
-            <Plus size={20} />
-          </button> */}
         </header>
         {notice && (
           <div className="web-notice" role="status">

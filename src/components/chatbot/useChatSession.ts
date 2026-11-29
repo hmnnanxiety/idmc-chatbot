@@ -5,7 +5,7 @@ import type { ChatTransport } from '../../api/chatRequest'
 import type { ChatMessage, MessageRole } from './types'
 
 const CHAT_ERROR_MESSAGE =
-  'Maaf, terjadi kesalahan saat menghubungi server. Silakan coba lagi.'
+  'Jawaban belum bisa dimuat. Periksa koneksi internet, lalu kirim ulang pertanyaan.'
 
 /** Owns the active conversation and its in-flight request. */
 export function useChatSession(requestReply: ChatTransport = sendChatMessage, initialMessages: ChatMessage[] = []) {
@@ -47,7 +47,9 @@ export function useChatSession(requestReply: ChatTransport = sendChatMessage, in
       if (!controller.signal.aborted) appendMessage('assistant',
         error instanceof ChatServiceUnavailableError
           ? 'Layanan chatbot belum tersedia. Silakan coba lagi nanti.'
-          : CHAT_ERROR_MESSAGE, 'error')
+          : error instanceof DOMException && error.name === 'TimeoutError'
+            ? 'Chatbot terlalu lama merespons. Kirim ulang pertanyaan untuk mencoba lagi.'
+            : CHAT_ERROR_MESSAGE, 'error')
     } finally {
       if (requestRef.current === controller) {
         requestRef.current = null

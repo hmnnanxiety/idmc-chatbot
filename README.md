@@ -73,7 +73,8 @@ origin. Set `WXT_WEB_APP_URL` to the website URL when building the extension
 to enable its maximize button. See [.env.example](.env.example).
 
 The website and extension save conversations in their own browser storage.
-Use **Riwayat chat** in the extension to reopen a chat or start a new one.
+Use **Riwayat chat** in the extension to reopen a saved conversation.
+Reload the portal page to start a fresh overlay chat.
 Closing the overlay keeps the active transcript and cancels any pending reply.
 Use **Shift+Enter** to add a line and **Enter** to send.
 

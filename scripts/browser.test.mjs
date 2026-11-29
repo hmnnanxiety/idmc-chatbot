@@ -197,7 +197,7 @@ test('backend failures end loading and show the existing error state', async t =
   const page = await portal(configured, t)
   await page.getByRole('textbox', { name: 'Tulis pesan' }).fill('status')
   await page.getByRole('textbox', { name: 'Tulis pesan' }).press('Enter')
-  await page.getByRole('alert').filter({ hasText: 'Maaf, terjadi kesalahan' }).waitFor()
+  await page.getByRole('alert').filter({ hasText: 'Jawaban belum bisa dimuat' }).waitFor()
   assert.equal(await page.getByRole('status').count(), 0)
 })
 
@@ -324,7 +324,7 @@ test('view motion preserves the conversation, stationary gradient and reduced-mo
   assert.equal(await input.evaluate(element => element === element.getRootNode().activeElement), true)
 })
 
-test('extension history restores a chat after a new chat and portal reload', async t => {
+test('extension history restores a chat after portal reload', async t => {
   const page = await portal(configured, t, { reducedMotion: 'no-preference' })
   const input = page.getByRole('textbox', { name: 'Tulis pesan' })
   const openHistory = () => page.getByRole('button', { name: 'Riwayat chat', exact: true }).click()
@@ -333,7 +333,8 @@ test('extension history restores a chat after a new chat and portal reload', asy
   await page.getByRole('cell', { name: '42', exact: true }).waitFor()
   await openHistory()
   await page.getByRole('button', { name: 'Data pendidikan Gunungkidul', exact: true }).waitFor()
-  await page.getByRole('button', { name: 'Chat baru', exact: true }).click()
+  await page.reload()
+  await page.getByRole('button', { name: 'Buka chatbot' }).click()
   const savedQuestion = 'Jumlah penduduk Sleman'
   await input.fill(savedQuestion)
   await input.press('Enter')
@@ -348,12 +349,13 @@ test('extension history restores a chat after a new chat and portal reload', asy
   assert.ok(delays.every((value, index) => index === 0 || value > delays[index - 1]))
   await settleMotion(page.getByRole('dialog'))
   await page.screenshot({ path: '.output/qa/extension-history-populated.png' })
-  await page.getByRole('button', { name: 'Chat baru', exact: true }).click()
-  await page.getByRole('heading', { name: 'Chatbot Data Publik' }).waitFor()
-  assert.equal(await page.getByRole('log').count(), 0)
+  assert.equal(await page.getByRole('button', { name: 'Chat baru', exact: true }).count(), 0)
 
   await page.reload()
   await page.getByRole('button', { name: 'Buka chatbot' }).click()
+  await page.getByRole('heading', { name: 'Ada yang bisa saya bantu?' }).waitFor()
+  assert.equal(await page.getByRole('log').count(), 0)
+
   await page.setViewportSize({ width: 320, height: 568 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openHistory()

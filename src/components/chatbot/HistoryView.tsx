@@ -11,7 +11,6 @@ export interface HistoryViewProps {
   /** The current conversation; drawn with the stronger background. */
   selectedId?: string | null
   onSelect?: (id: string) => void
-  onNewChat?: () => void
   pending?: boolean
   error?: string
   onBack: () => void
@@ -21,7 +20,7 @@ export interface HistoryViewProps {
 }
 
 /** History state: a compact "Recents" list. An internal widget view, not a sidebar or route. */
-export function HistoryView({ items, selectedId, onSelect, onNewChat, pending, error, onBack, onClose, onMaximize, maximizeDisabled }: HistoryViewProps) {
+export function HistoryView({ items, selectedId, onSelect, pending, error, onBack, onClose, onMaximize, maximizeDisabled }: HistoryViewProps) {
   const labelId = useId()
 
   return (
@@ -30,16 +29,6 @@ export function HistoryView({ items, selectedId, onSelect, onNewChat, pending, e
       aria-label="Riwayat chat"
     >
       <ChatHeader onMaximize={onMaximize} maximizeDisabled={maximizeDisabled} title="Riwayat Chat" onBack={onBack} onClose={onClose} />
-      {onNewChat && (
-        <button
-          type="button"
-          onClick={onNewChat}
-          disabled={pending}
-          className="flex-none self-start rounded-lg border-0 px-3 py-2 text-sm font-medium cursor-pointer [background:var(--idmc-color-primary-10-a10)] [color:var(--idmc-color-primary-500)] disabled:opacity-50 disabled:cursor-wait"
-        >
-          Chat baru
-        </button>
-      )}
       {pending && <p role="status" className="text-sm">Tunggu jawaban selesai untuk berpindah chat.</p>}
       {error && <p role="status" className="text-sm">{error}</p>}
 

@@ -1,26 +1,12 @@
 // Adapted from shadcn/ui Base UI sidebar (MIT).
 // https://ui.shadcn.com/docs/components/base/sidebar
 // Retains the provider, responsive sheet and composition with IDMC styling.
-import { createContext, useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ComponentProps } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { PanelLeft, X } from 'lucide-react'
 import { cn } from '../../lib/utils'
-
-type SidebarContextValue = {
-  open: boolean
-  openMobile: boolean
-  isMobile: boolean
-  setOpenMobile: (open: boolean) => void
-  toggleSidebar: () => void
-}
-const SidebarContext = createContext<SidebarContextValue | null>(null)
-
-export function useSidebar() {
-  const context = useContext(SidebarContext)
-  if (!context) throw new Error('Sidebar requires SidebarProvider')
-  return context
-}
+import { SidebarContext, useSidebar } from './sidebarContext'
 
 export function SidebarProvider({
   children,
